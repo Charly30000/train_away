@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
-
-const _azul = Color(0xFF2A4252);
-const _bordePie = Color(0xFFE0E0E0);
 
 class PieFechaReserva extends StatelessWidget {
   const PieFechaReserva({super.key, this.onContinuar});
@@ -14,7 +12,7 @@ class PieFechaReserva extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: _bordePie),
+        border: Border.all(color: colorBordeBotonera),
       ),
       child: SafeArea(
         top: false,
@@ -29,9 +27,9 @@ class PieFechaReserva extends StatelessWidget {
                 onPressed: onContinuar,
                 altura: 45,
                 estilo: ElevatedButton.styleFrom(
-                  backgroundColor: _azul,
+                  backgroundColor: colorAzul,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: _azul,
+                  disabledBackgroundColor: colorAzul,
                   disabledForegroundColor: const Color(0xFF8A97A0),
                   surfaceTintColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(

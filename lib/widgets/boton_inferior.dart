@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 
 class BotonInferior extends StatelessWidget {
   const BotonInferior({
@@ -17,7 +18,7 @@ class BotonInferior extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estiloBase = ElevatedButton.styleFrom(
-      backgroundColor: const Color(0xFF2A4252),
+      backgroundColor: colorAzul,
       foregroundColor: Colors.white,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

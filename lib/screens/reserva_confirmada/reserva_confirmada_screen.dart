@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
@@ -17,7 +18,6 @@ class ReservaConfirmadaScreen extends StatelessWidget {
 
   static const routeName = '/reserva-confirmada';
 
-  static const _azul = Color(0xFF2A4252);
   static const _verde = Color(0xFF188D70);
   static const _textoSecundario = Color(0xFF60747F);
   static const _fondoTarjeta = Color(0xFFF2F8F7);
@@ -71,7 +71,7 @@ class ReservaConfirmadaScreen extends StatelessWidget {
                       '¡Reserva confirmada!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: _azul,
+                        color: colorAzul,
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
                       ),
@@ -80,10 +80,7 @@ class ReservaConfirmadaScreen extends StatelessWidget {
                     const Text(
                       'Tu reserva se ha realizado correctamente.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: _textoSecundario,
-                        fontSize: 15,
-                      ),
+                      style: TextStyle(color: _textoSecundario, fontSize: 15),
                     ),
                     const SizedBox(height: 28),
                     _ResumenReserva(
@@ -103,7 +100,7 @@ class ReservaConfirmadaScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE0E0E0))),
+                border: Border(top: BorderSide(color: colorBordeBotonera)),
               ),
               child: Center(
                 child: SizedBox(
@@ -174,7 +171,7 @@ class _ResumenReserva extends StatelessWidget {
                   child: Text(
                     origen,
                     style: const TextStyle(
-                      color: ReservaConfirmadaScreen._azul,
+                      color: colorAzul,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
@@ -192,7 +189,7 @@ class _ResumenReserva extends StatelessWidget {
                     destino,
                     textAlign: TextAlign.end,
                     style: const TextStyle(
-                      color: ReservaConfirmadaScreen._azul,
+                      color: colorAzul,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
@@ -244,7 +241,7 @@ class _FilaResumen extends StatelessWidget {
             valor,
             textAlign: TextAlign.end,
             style: const TextStyle(
-              color: ReservaConfirmadaScreen._azul,
+              color: colorAzul,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),

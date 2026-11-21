@@ -1,11 +1,9 @@
+import 'package:train_away/constants/constants.dart';
+
 String getDate(int ms) {
   final DateTime dt = DateTime.fromMillisecondsSinceEpoch(ms);
-  const List<String> meses = [
-    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-    'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
-  ];
   final String dia = dt.day.toString().padLeft(2, '0');
-  final String mes = meses[dt.month - 1];
+  final String mes = mesesAbreviados[dt.month - 1];
   return '$dia $mes ${dt.year}'; // Ejemplo: '20 nov 2026'
 }
 

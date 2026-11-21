@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 
 class Header extends StatelessWidget implements PreferredSizeWidget {
   const Header({
@@ -49,7 +50,7 @@ class Header extends StatelessWidget implements PreferredSizeWidget {
               ? const IconButton(
                   onPressed: null,
                   tooltip: 'Menú',
-                  disabledColor: Color(0xFF2A4252),
+                  disabledColor: colorAzul,
                   iconSize: 38,
                   icon: Icon(Icons.menu),
                 )

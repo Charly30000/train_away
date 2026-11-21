@@ -1,21 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
-const _azul = Color(0xFF2A4252);
-const _bordeBotonera = Color(0xFFE0E0E0);
-
-const _estiloEtiqueta = TextStyle(
-  fontFamily: 'DMSans',
-  color: _azul,
-  fontSize: 16,
-  fontWeight: FontWeight.w700,
-  height: 1.2,
-);
-
 const _estiloValor = TextStyle(
   fontFamily: 'DMSans',
-  color: _azul,
+  color: colorAzul,
   fontSize: 18,
   fontWeight: FontWeight.w700,
   height: 1.2,
@@ -203,7 +193,7 @@ class _FormularioReservaState extends State<FormularioReserva> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: _bordeBotonera)),
+                border: Border(top: BorderSide(color: colorBordeBotonera)),
               ),
               child: Center(
                 child: SizedBox(
@@ -231,7 +221,7 @@ class _Campo extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: [
-        Text(etiqueta, style: _estiloEtiqueta),
+        Text(etiqueta, style: estiloEtiqueta),
         desplegable,
       ],
     );
@@ -259,7 +249,7 @@ class _Desplegable<T> extends StatelessWidget {
       padding: const EdgeInsets.only(left: 14, right: 6),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: _azul, width: 3),
+        border: Border.all(color: colorAzul, width: 3),
         borderRadius: BorderRadius.circular(10),
       ),
       child: DropdownButtonHideUnderline(
@@ -271,7 +261,7 @@ class _Desplegable<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           style: _estiloValor,
           icon: const Icon(Icons.keyboard_arrow_down_rounded),
-          iconEnabledColor: _azul,
+          iconEnabledColor: colorAzul,
           iconSize: 28,
           items: [
             for (final opcion in opciones)
@@ -319,15 +309,15 @@ class _Casilla extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: marcada ? _azul : Colors.white,
-                border: Border.all(color: _azul, width: 3),
+                color: marcada ? colorAzul : Colors.white,
+                border: Border.all(color: colorAzul, width: 3),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: marcada
                   ? const Icon(Icons.check, size: 12, color: Colors.white)
                   : null,
             ),
-            Text(texto, style: _estiloEtiqueta),
+            Text(texto, style: estiloEtiqueta),
           ],
         ),
       ),

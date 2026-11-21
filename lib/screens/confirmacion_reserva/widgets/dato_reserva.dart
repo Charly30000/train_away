@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/styles.dart';
 
 class DatoReserva extends StatelessWidget {
   const DatoReserva({super.key, required this.titulo, required this.elementos});
@@ -14,7 +15,7 @@ class DatoReserva extends StatelessWidget {
         Text(
           titulo,
           style: const TextStyle(
-            color: Color(0xFF2A4252),
+            color: colorAzul,
             fontSize: 16,
             fontWeight: FontWeight.w700,
             height: 1.2,

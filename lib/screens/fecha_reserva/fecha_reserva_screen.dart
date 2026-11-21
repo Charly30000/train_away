@@ -1,47 +1,18 @@
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
+import 'package:train_away/constants/constants.dart';
+import 'package:train_away/constants/styles.dart';
 import 'package:train_away/screens/fecha_reserva/elementos_fecha_reserva.dart';
 import 'package:train_away/widgets/header.dart';
 
-const _azul = Color(0xFF2A4252);
 const _secundario = Color(0xFF586D79);
 const _contorno = Color(0xFFCFD9DF);
 const _fondoSuave = Color(0xFFEDF4F7);
-const _estilo = TextStyle(
-  fontFamily: 'DMSans',
-  color: _azul,
-  fontSize: 16,
-  fontWeight: FontWeight.w700,
-  height: 1.2,
-);
-const _dias = [
-  'Lunes',
-  'Martes',
-  'Miércoles',
-  'Jueves',
-  'Viernes',
-  'Sábado',
-  'Domingo',
-];
-const _meses = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-];
 
 String _fechaEnEspanol(DateTime fecha) {
-  final mes = _meses[fecha.month - 1].toLowerCase();
-  return '${_dias[fecha.weekday - 1]}, ${fecha.day} de $mes de ${fecha.year}';
+  final mes = meses[fecha.month - 1].toLowerCase();
+  return '${dias[fecha.weekday - 1]}, ${fecha.day} de $mes de ${fecha.year}';
 }
 
 String _formatearHora(TimeOfDay hora) {
@@ -137,18 +108,18 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                   children: [
                     Text(
                       'Fecha de salida',
-                      style: _estilo.copyWith(fontSize: 24),
+                      style: estiloEtiqueta.copyWith(fontSize: 24),
                     ),
                     const SizedBox(height: 5),
                     Text(
                       '${widget.origen} → ${widget.destino}',
-                      style: _estilo.copyWith(
+                      style: estiloEtiqueta.copyWith(
                         color: _secundario,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 32),
-                    const Text('Selecciona fecha', style: _estilo),
+                    const Text('Selecciona fecha', style: estiloEtiqueta),
                     const SizedBox(height: 11),
                     _Calendario(
                       mes: _mes,
@@ -181,14 +152,14 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                                 Expanded(
                                   child: Text(
                                     _fechaEnEspanol(dia),
-                                    style: _estilo,
+                                    style: estiloEtiqueta,
                                   ),
                                 ),
                               ],
                             ),
                     ),
                     const SizedBox(height: 24),
-                    const Text('Hora de salida', style: _estilo),
+                    const Text('Hora de salida', style: estiloEtiqueta),
                     const SizedBox(height: 8),
                     _CampoHora(
                       etiqueta: etiquetaHora,
@@ -233,7 +204,9 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                                   ),
                                   child: Text(
                                     _formatearHora(salida),
-                                    style: _estilo.copyWith(fontSize: 18),
+                                    style: estiloEtiqueta.copyWith(
+                                      fontSize: 18,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -280,7 +253,7 @@ class _CampoHora extends StatelessWidget {
       child: Material(
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: _azul, width: 2.5),
+          side: const BorderSide(color: colorAzul, width: 2.5),
           borderRadius: BorderRadius.circular(10),
         ),
         clipBehavior: Clip.antiAlias,
@@ -292,7 +265,10 @@ class _CampoHora extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(etiqueta, style: _estilo.copyWith(fontSize: 18)),
+                  child: Text(
+                    etiqueta,
+                    style: estiloEtiqueta.copyWith(fontSize: 18),
+                  ),
                 ),
                 const SizedBox(
                   width: 18,
@@ -356,14 +332,14 @@ class _Calendario extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${_meses[mes.month - 1]} ${mes.year}',
-                    style: _estilo.copyWith(fontSize: 18),
+                    '${meses[mes.month - 1]} ${mes.year}',
+                    style: estiloEtiqueta.copyWith(fontSize: 18),
                   ),
                 ),
                 IconButton(
                   onPressed: onAbrir,
                   tooltip: 'Elegir otra fecha',
-                  color: _azul,
+                  color: colorAzul,
                   icon: const SizedBox.square(
                     dimension: tamanoIcono,
                     child: CustomPaint(painter: _IconoCalendario()),
@@ -399,11 +375,11 @@ class _Calendario extends StatelessWidget {
                         Expanded(
                           child: Center(
                             child: Semantics(
-                              label: _dias[i],
+                              label: dias[i],
                               excludeSemantics: true,
                               child: Text(
                                 iniciales[i],
-                                style: _estilo.copyWith(fontSize: 14),
+                                style: estiloEtiqueta.copyWith(fontSize: 14),
                               ),
                             ),
                           ),
@@ -455,9 +431,9 @@ class _Calendario extends StatelessWidget {
           height: 34,
           child: Ink(
             decoration: BoxDecoration(
-              color: seleccionado ? _azul : null,
+              color: seleccionado ? colorAzul : null,
               border: seleccionado
-                  ? Border.all(color: _azul, width: 1.5)
+                  ? Border.all(color: colorAzul, width: 1.5)
                   : null,
               borderRadius: borde,
             ),
@@ -467,7 +443,7 @@ class _Calendario extends StatelessWidget {
               child: Center(
                 child: Text(
                   '$numero',
-                  style: _estilo.copyWith(
+                  style: estiloEtiqueta.copyWith(
                     color: seleccionado ? Colors.white : _secundario,
                     fontWeight: seleccionado
                         ? FontWeight.w700
@@ -489,7 +465,7 @@ class _IconoCalendario extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final pintura = Paint()
-      ..color = _azul
+      ..color = colorAzul
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
@@ -520,7 +496,7 @@ class _TrazoIcono extends CustomPainter {
       PointMode.polygon,
       puntos,
       Paint()
-        ..color = _azul
+        ..color = colorAzul
         ..strokeWidth = 2
         ..strokeCap = StrokeCap.round,
     );

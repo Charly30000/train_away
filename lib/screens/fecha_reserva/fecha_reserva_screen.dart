@@ -1,8 +1,10 @@
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:train_away/constants/constants.dart';
 import 'package:train_away/constants/styles.dart';
+import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/screens/fecha_reserva/elementos_fecha_reserva.dart';
 import 'package:train_away/widgets/header.dart';
 
@@ -24,15 +26,11 @@ String _formatearHora(TimeOfDay hora) {
 class FechaReservaScreen extends StatefulWidget {
   const FechaReservaScreen({
     super.key,
-    required this.origen,
-    required this.destino,
     required this.onContinuar,
     this.fechaReferencia,
   });
 
-  final String origen;
-  final String destino;
-  final ValueChanged<DateTime> onContinuar;
+  final VoidCallback onContinuar;
 
   /// Permite fijar el mes inicial de la vista previa.
   final DateTime? fechaReferencia;
@@ -51,25 +49,19 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
   late final _referencia = DateUtils.dateOnly(
     widget.fechaReferencia ?? DateTime.now(),
   );
-  late DateTime _mes = _referencia;
-  DateTime? _dia;
   bool _horariosVisibles = false;
-  TimeOfDay? _horaElegida;
 
   void _seleccionarDia(DateTime dia) {
-    if (DateUtils.isSameDay(_dia, dia)) return;
-    setState(() {
-      _mes = dia;
-      _dia = dia;
-      _horaElegida = null;
-      _horariosVisibles = false;
-    });
+    final reserva = context.read<ReservaModel>();
+    if (DateUtils.isSameDay(reserva.fecha, dia)) return;
+    reserva.seleccionarFecha(dia);
+    setState(() => _horariosVisibles = false);
   }
 
   Future<void> _mostrarCalendario() async {
     final fecha = await showDatePicker(
       context: context,
-      initialDate: _dia,
+      initialDate: context.read<ReservaModel>().fecha,
       firstDate: DateTime(_referencia.year),
       lastDate: DateTime(_referencia.year + 2, 12, 31),
       helpText: 'Selecciona fecha',
@@ -81,8 +73,9 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dia = _dia;
-    final hora = _horaElegida;
+    final reserva = context.watch<ReservaModel>();
+    final dia = reserva.fecha;
+    final hora = reserva.hora;
     final String etiquetaHora;
     if (hora != null) {
       etiquetaHora = _formatearHora(hora);
@@ -112,7 +105,7 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      '${widget.origen} → ${widget.destino}',
+                      '${reserva.origen} → ${reserva.destino}',
                       style: estiloEtiqueta.copyWith(
                         color: _secundario,
                         fontWeight: FontWeight.w500,
@@ -122,7 +115,7 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                     const Text('Selecciona fecha', style: estiloEtiqueta),
                     const SizedBox(height: 11),
                     _Calendario(
-                      mes: _mes,
+                      mes: dia ?? _referencia,
                       seleccion: dia,
                       onFecha: _seleccionarDia,
                       onAbrir: _mostrarCalendario,
@@ -190,10 +183,12 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
                                   color: _contorno,
                                 ),
                               InkWell(
-                                onTap: () => setState(() {
-                                  _horaElegida = salida;
-                                  _horariosVisibles = false;
-                                }),
+                                onTap: () {
+                                  context.read<ReservaModel>().seleccionarHora(
+                                    salida,
+                                  );
+                                  setState(() => _horariosVisibles = false);
+                                },
                                 child: Container(
                                   alignment: Alignment.centerLeft,
                                   constraints: const BoxConstraints(
@@ -223,11 +218,9 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
         ),
       ),
       bottomNavigationBar: PieFechaReserva(
-        onContinuar: dia != null && hora != null
-            ? () => widget.onContinuar(
-                DateTime(dia.year, dia.month, dia.day, hora.hour, hora.minute),
-              )
-            : null,
+        onContinuar: reserva.fechaHoraViajeMs == null
+            ? null
+            : widget.onContinuar,
       ),
     );
   }

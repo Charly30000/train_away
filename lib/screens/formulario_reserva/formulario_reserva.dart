@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:train_away/constants/styles.dart';
+import 'package:train_away/mock/catalogo_reserva_mock.dart';
+import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
@@ -11,73 +14,15 @@ const _estiloValor = TextStyle(
   height: 1.2,
 );
 
-/// Datos que el formulario entrega al pulsar «Reservar».
-class DatosFormularioReserva {
-  const DatosFormularioReserva({
-    required this.origen,
-    required this.destino,
-    required this.numeroPasajeros,
-    required this.categoria,
-    required this.opcionesViaje,
-  });
-
-  final String origen;
-  final String destino;
-  final int numeroPasajeros;
-  final String categoria;
-  final List<String> opcionesViaje;
-}
-
-class FormularioReserva extends StatefulWidget {
+class FormularioReserva extends StatelessWidget {
   const FormularioReserva({super.key, required this.onReservar});
 
-  final ValueChanged<DatosFormularioReserva> onReservar;
-
-  static const estaciones = [
-    'Estación Norte de Madrid',
-    'Estación Sur de Madrid',
-    'Estación Sur de Barcelona',
-    'Estación Central de Valencia',
-    'Estación de Sevilla',
-  ];
-  static const categorias = ['1ª Clase', '2ª Clase'];
-  static const maxPasajeros = 8;
-
-  static const opcionEquipaje = 'Con equipaje';
-  static const opcionRestaurante = 'Con servicio de restaurante';
-  static const opcionCocheCama = 'Coche cama';
-
-  @override
-  State<FormularioReserva> createState() => _FormularioReservaState();
-}
-
-class _FormularioReservaState extends State<FormularioReserva> {
-  String _origen = 'Estación Norte de Madrid';
-  String _destino = 'Estación Sur de Barcelona';
-  int _numeroPasajeros = 1;
-  String _categoria = '1ª Clase';
-  bool _conEquipaje = false;
-  bool _conRestaurante = false;
-  bool _cocheCama = false;
-
-  void _reservar() {
-    widget.onReservar(
-      DatosFormularioReserva(
-        origen: _origen,
-        destino: _destino,
-        numeroPasajeros: _numeroPasajeros,
-        categoria: _categoria,
-        opcionesViaje: [
-          if (_conEquipaje) FormularioReserva.opcionEquipaje,
-          if (_conRestaurante) FormularioReserva.opcionRestaurante,
-          if (_cocheCama) FormularioReserva.opcionCocheCama,
-        ],
-      ),
-    );
-  }
+  final VoidCallback onReservar;
 
   @override
   Widget build(BuildContext context) {
+    final reserva = context.watch<ReservaModel>();
+    final opcionesViaje = reserva.opcionesViaje;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: const Header(),
@@ -99,21 +44,23 @@ class _FormularioReservaState extends State<FormularioReserva> {
                         _Campo(
                           etiqueta: 'Origen',
                           desplegable: _Desplegable<String>(
-                            valor: _origen,
-                            opciones: FormularioReserva.estaciones,
+                            valor: reserva.origen,
+                            opciones: CatalogoReservaMock.estaciones,
                             texto: (estacion) => estacion,
-                            onChanged: (valor) =>
-                                setState(() => _origen = valor),
+                            onChanged: (valor) => context
+                                .read<ReservaModel>()
+                                .cambiarOrigen(valor),
                           ),
                         ),
                         _Campo(
                           etiqueta: 'Destino',
                           desplegable: _Desplegable<String>(
-                            valor: _destino,
-                            opciones: FormularioReserva.estaciones,
+                            valor: reserva.destino,
+                            opciones: CatalogoReservaMock.estaciones,
                             texto: (estacion) => estacion,
-                            onChanged: (valor) =>
-                                setState(() => _destino = valor),
+                            onChanged: (valor) => context
+                                .read<ReservaModel>()
+                                .cambiarDestino(valor),
                           ),
                         ),
                       ],
@@ -126,14 +73,15 @@ class _FormularioReservaState extends State<FormularioReserva> {
                           child: _Campo(
                             etiqueta: 'Pasajeros',
                             desplegable: _Desplegable<int>(
-                              valor: _numeroPasajeros,
+                              valor: reserva.numeroPasajeros,
                               opciones: List.generate(
-                                FormularioReserva.maxPasajeros,
+                                CatalogoReservaMock.maxPasajeros,
                                 (indice) => indice + 1,
                               ),
                               texto: (numero) => '$numero',
-                              onChanged: (valor) =>
-                                  setState(() => _numeroPasajeros = valor),
+                              onChanged: (valor) => context
+                                  .read<ReservaModel>()
+                                  .cambiarNumeroPasajeros(valor),
                             ),
                           ),
                         ),
@@ -141,11 +89,12 @@ class _FormularioReservaState extends State<FormularioReserva> {
                           child: _Campo(
                             etiqueta: 'Categoría',
                             desplegable: _Desplegable<String>(
-                              valor: _categoria,
-                              opciones: FormularioReserva.categorias,
+                              valor: reserva.categoria,
+                              opciones: CatalogoReservaMock.categorias,
                               texto: (categoria) => categoria,
-                              onChanged: (valor) =>
-                                  setState(() => _categoria = valor),
+                              onChanged: (valor) => context
+                                  .read<ReservaModel>()
+                                  .cambiarCategoria(valor),
                             ),
                           ),
                         ),
@@ -162,24 +111,15 @@ class _FormularioReservaState extends State<FormularioReserva> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             spacing: 14,
                             children: [
-                              _Casilla(
-                                texto: FormularioReserva.opcionEquipaje,
-                                marcada: _conEquipaje,
-                                onChanged: (valor) =>
-                                    setState(() => _conEquipaje = valor),
-                              ),
-                              _Casilla(
-                                texto: FormularioReserva.opcionRestaurante,
-                                marcada: _conRestaurante,
-                                onChanged: (valor) =>
-                                    setState(() => _conRestaurante = valor),
-                              ),
-                              _Casilla(
-                                texto: FormularioReserva.opcionCocheCama,
-                                marcada: _cocheCama,
-                                onChanged: (valor) =>
-                                    setState(() => _cocheCama = valor),
-                              ),
+                              for (final opcion
+                                  in CatalogoReservaMock.opcionesDisponibles)
+                                _Casilla(
+                                  texto: opcion,
+                                  marcada: opcionesViaje.contains(opcion),
+                                  onChanged: (valor) => context
+                                      .read<ReservaModel>()
+                                      .cambiarOpcionViaje(opcion, valor),
+                                ),
                             ],
                           ),
                         ),
@@ -198,7 +138,10 @@ class _FormularioReservaState extends State<FormularioReserva> {
               child: Center(
                 child: SizedBox(
                   width: 192,
-                  child: BotonInferior(texto: 'Reservar', onPressed: _reservar),
+                  child: BotonInferior(
+                    texto: 'Reservar',
+                    onPressed: onReservar,
+                  ),
                 ),
               ),
             ),

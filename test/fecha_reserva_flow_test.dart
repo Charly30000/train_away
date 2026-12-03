@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/screens/fecha_reserva/elementos_fecha_reserva.dart';
 import 'package:train_away/screens/fecha_reserva/fecha_reserva_screen.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
@@ -14,14 +16,17 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final salidas = <DateTime>[];
+    final salidas = <int>[];
+    final reserva = ReservaModel();
+    addTearDown(reserva.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        home: FechaReservaScreen(
-          origen: 'Madrid',
-          destino: 'Barcelona',
-          fechaReferencia: DateTime(2026, 11, 20),
-          onContinuar: salidas.add,
+      ChangeNotifierProvider.value(
+        value: reserva,
+        child: MaterialApp(
+          home: FechaReservaScreen(
+            fechaReferencia: DateTime(2026, 11, 20),
+            onContinuar: () => salidas.add(reserva.fechaHoraViajeMs!),
+          ),
         ),
       ),
     );
@@ -53,7 +58,7 @@ void main() {
     expect(cabecera.fondo, isNull);
     expect(cabecera.espacioTitulo, 20);
     expect(find.byType(BotonInferior), findsOneWidget);
-    expect(find.text('Madrid → Barcelona'), findsOneWidget);
+    expect(find.text('${reserva.origen} → ${reserva.destino}'), findsOneWidget);
     expect(find.text('Noviembre 2026'), findsOneWidget);
     final campoInicial = tester.widget<InkWell>(
       find.widgetWithText(InkWell, 'Selecciona un día'),
@@ -122,11 +127,16 @@ void main() {
     expect(accionContinuar(), isNull);
 
     await pulsar('09:30');
+    expect(
+      reserva.fechaHoraViajeMs,
+      DateTime(2026, 11, 5, 9, 30).millisecondsSinceEpoch,
+    );
     expect(find.text('Selecciona una hora'), findsNothing);
     expect(find.text('09:30'), findsOneWidget);
     expect(accionContinuar(), isNotNull);
 
     await pulsar('19');
+    expect(reserva.fechaHoraViajeMs, isNull);
     expect(decoracionDia('5'), decoracionNeutra);
     expect(decoracionDia('19').color, const Color(0xFF2A4252));
     expect(find.text('Jueves, 19 de noviembre de 2026'), findsOneWidget);
@@ -138,7 +148,7 @@ void main() {
     await pulsar('Selecciona una hora');
     await pulsar('18:45');
     await pulsar('Continuar');
-    expect(salidas, [DateTime(2026, 11, 19, 18, 45)]);
+    expect(salidas, [DateTime(2026, 11, 19, 18, 45).millisecondsSinceEpoch]);
   });
 
   testWidgets('En una ventana ancha solo se acota el formulario', (
@@ -149,14 +159,17 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final salidas = <DateTime>[];
+    final salidas = <int>[];
+    final reserva = ReservaModel();
+    addTearDown(reserva.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        home: FechaReservaScreen(
-          origen: 'Madrid',
-          destino: 'Barcelona',
-          fechaReferencia: DateTime(2026, 11, 20),
-          onContinuar: salidas.add,
+      ChangeNotifierProvider.value(
+        value: reserva,
+        child: MaterialApp(
+          home: FechaReservaScreen(
+            fechaReferencia: DateTime(2026, 11, 20),
+            onContinuar: () => salidas.add(reserva.fechaHoraViajeMs!),
+          ),
         ),
       ),
     );
@@ -181,6 +194,6 @@ void main() {
     expect(tester.widget<ElevatedButton>(continuar).onPressed, isNotNull);
     await tester.tap(continuar);
     await tester.pumpAndSettle();
-    expect(salidas, [DateTime(2026, 11, 20, 13)]);
+    expect(salidas, [DateTime(2026, 11, 20, 13).millisecondsSinceEpoch]);
   });
 }

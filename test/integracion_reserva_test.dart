@@ -1,37 +1,50 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:train_away/main.dart';
+import 'package:train_away/mock/catalogo_reserva_mock.dart';
 import 'package:train_away/screens/confirmacion_reserva/confirmacion_reserva.dart';
 import 'package:train_away/screens/fecha_reserva/fecha_reserva_screen.dart';
 import 'package:train_away/screens/formulario_reserva/formulario_reserva.dart';
 import 'package:train_away/screens/reserva_confirmada/reserva_confirmada_screen.dart';
+import 'package:train_away/services/preferences_service.dart';
 import 'package:train_away/utils/dates.dart';
 
-Future<void> _abrirAplicacion(WidgetTester tester) async {
+class _PreferenciasDePrueba implements PreferencesService {
+  const _PreferenciasDePrueba(this.trayecto);
+
+  final Future<UltimoTrayecto?> trayecto;
+
+  @override
+  Future<UltimoTrayecto?> obtenerUltimoTrayecto() => trayecto;
+
+  @override
+  Future<void> guardarUltimoTrayecto(String origen, String destino) async {}
+}
+
+Future<void> _abrirAplicacion(
+  WidgetTester tester, {
+  Future<UltimoTrayecto?>? trayecto,
+}) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.runAsync(() async {
     final dmSans = FontLoader('DMSans')
-      ..addFont(
-        rootBundle.load(
-          'lib/screens/fecha_reserva/tipografia/DMSans-Medium.ttf',
-        ),
-      )
-      ..addFont(
-        rootBundle.load('lib/screens/fecha_reserva/tipografia/DMSans-Bold.ttf'),
-      );
+      ..addFont(rootBundle.load('lib/assets/tipografia/DMSans-Medium.ttf'))
+      ..addFont(rootBundle.load('lib/assets/tipografia/DMSans-Bold.ttf'));
     final corinthia = FontLoader('Corinthia')
-      ..addFont(
-        rootBundle.load(
-          'lib/screens/fecha_reserva/tipografia/Corinthia-Bold.ttf',
-        ),
-      );
+      ..addFont(rootBundle.load('lib/assets/tipografia/Corinthia-Bold.ttf'));
     await Future.wait([dmSans.load(), corinthia.load()]);
   });
-  await tester.pumpWidget(const MainApp());
+  await tester.pumpWidget(
+    MainApp(
+      preferencias: _PreferenciasDePrueba(trayecto ?? Future.value(null)),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -54,6 +67,42 @@ Future<void> _elegir<T>(
 }
 
 void main() {
+  testWidgets('El formulario recupera el último trayecto al abrirse', (
+    tester,
+  ) async {
+    const origen = 'Estación Central de Valencia';
+    const destino = 'Estación de Sevilla';
+    await _abrirAplicacion(
+      tester,
+      trayecto: Future.value(
+        const UltimoTrayecto(origen: origen, destino: destino),
+      ),
+    );
+
+    expect(find.text(origen), findsOneWidget);
+    expect(find.text(destino), findsOneWidget);
+    await _pulsar(tester, find.text('Reservar'));
+    expect(find.text('$origen → $destino'), findsOneWidget);
+  });
+
+  testWidgets('Una lectura tardía no sobrescribe un trayecto editado', (
+    tester,
+  ) async {
+    final lectura = Completer<UltimoTrayecto?>();
+    await _abrirAplicacion(tester, trayecto: lectura.future);
+    await _elegir(tester, 'Estación Norte de Madrid', 'Estación Sur de Madrid');
+
+    lectura.complete(
+      const UltimoTrayecto(
+        origen: 'Estación Central de Valencia',
+        destino: 'Estación de Sevilla',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Estación Sur de Madrid'), findsOneWidget);
+    expect(find.text('Estación Sur de Barcelona'), findsOneWidget);
+  });
+
   testWidgets('El flujo conserva los datos al volver, confirmar y finalizar', (
     tester,
   ) async {
@@ -61,9 +110,9 @@ void main() {
     const destino = 'Estación de Sevilla';
     const categoria = '2ª Clase';
     const opciones = [
-      FormularioReserva.opcionEquipaje,
-      FormularioReserva.opcionRestaurante,
-      FormularioReserva.opcionCocheCama,
+      CatalogoReservaMock.opcionEquipaje,
+      CatalogoReservaMock.opcionRestaurante,
+      CatalogoReservaMock.opcionCocheCama,
     ];
     final referencia = DateTime.now();
     await _abrirAplicacion(tester);
@@ -78,11 +127,7 @@ void main() {
     }
     await _pulsar(tester, find.text('Reservar'));
 
-    final pantallaFecha = tester.widget<FechaReservaScreen>(
-      find.byType(FechaReservaScreen),
-    );
-    expect(pantallaFecha.origen, origen);
-    expect(pantallaFecha.destino, destino);
+    expect(find.text('$origen → $destino'), findsOneWidget);
     final continuar = find.widgetWithText(ElevatedButton, 'Continuar');
     expect(tester.widget<ElevatedButton>(continuar).onPressed, isNull);
     await _pulsar(tester, find.text('19'));
@@ -114,6 +159,14 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(FechaReservaScreen), findsOneWidget);
+    expect(find.text('18:45'), findsOneWidget);
+    expect(tester.widget<ElevatedButton>(continuar).onPressed, isNotNull);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(FormularioReserva), findsOneWidget);
+    await _pulsar(tester, find.text('Reservar'));
+    expect(find.text('$origen → $destino'), findsOneWidget);
     expect(find.text('18:45'), findsOneWidget);
     expect(tester.widget<ElevatedButton>(continuar).onPressed, isNotNull);
 
@@ -172,9 +225,6 @@ void main() {
     );
     // Una nueva reserva conserva también las tres casillas marcadas.
     await _pulsar(tester, find.text('Reservar'));
-    await _pulsar(tester, find.text('20'));
-    await _pulsar(tester, find.text('Selecciona una hora'));
-    await _pulsar(tester, find.text('13:00'));
     await _pulsar(tester, continuar);
     expect(
       tester

@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:train_away/models/reserva.dart';
+import 'package:train_away/models/reserva_model.dart';
+import 'package:train_away/services/database_service.dart';
 import 'package:train_away/main.dart';
 import 'package:train_away/mock/catalogo_reserva_mock.dart';
 import 'package:train_away/screens/confirmacion_reserva/confirmacion_reserva.dart';
@@ -24,6 +28,26 @@ class _PreferenciasDePrueba implements PreferencesService {
   Future<void> guardarUltimoTrayecto(String origen, String destino) async {}
 }
 
+class _BaseDePrueba implements DatabaseService {
+  final reservas = <int, Reserva>{};
+
+  @override
+  Future<int> insertarReserva(Reserva reserva) async {
+    final id = reservas.length + 1;
+    reservas[id] = Reserva.fromMap({...reserva.toMap(), 'id': id});
+    return id;
+  }
+
+  @override
+  Future<List<Reserva>> obtenerReservas() async => reservas.values.toList();
+
+  @override
+  Future<Reserva?> obtenerReserva(int id) async => reservas[id];
+}
+
+ReservaModel _modelo(WidgetTester tester) =>
+    tester.element(find.byType(ConfirmacionReserva)).read<ReservaModel>();
+
 Future<void> _abrirAplicacion(
   WidgetTester tester, {
   Future<UltimoTrayecto?>? trayecto,
@@ -42,6 +66,7 @@ Future<void> _abrirAplicacion(
   });
   await tester.pumpWidget(
     MainApp(
+      baseDeDatos: _BaseDePrueba(),
       preferencias: _PreferenciasDePrueba(trayecto ?? Future.value(null)),
     ),
   );
@@ -135,9 +160,7 @@ void main() {
     await _pulsar(tester, find.text('18:45'));
     await _pulsar(tester, continuar);
 
-    final primeraConfirmacion = tester.widget<ConfirmacionReserva>(
-      find.byType(ConfirmacionReserva),
-    );
+    final primeraConfirmacion = _modelo(tester);
     final primeraFecha = DateTime(
       referencia.year,
       referencia.month,
@@ -179,9 +202,7 @@ void main() {
     await _pulsar(tester, continuar);
 
     final fechaElegida = DateTime(referencia.year, referencia.month, 20, 13);
-    final segundaConfirmacion = tester.widget<ConfirmacionReserva>(
-      find.byType(ConfirmacionReserva),
-    );
+    final segundaConfirmacion = _modelo(tester);
     expect(segundaConfirmacion.origen, origen);
     expect(segundaConfirmacion.destino, destino);
     expect(segundaConfirmacion.numeroPasajeros, 3);
@@ -193,21 +214,21 @@ void main() {
     );
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('No'));
-    expect(find.byType(ConfirmacionReserva), findsOneWidget);
+    expect(find.byType(FormularioReserva), findsOneWidget);
     expect(find.byType(ReservaConfirmadaScreen), findsNothing);
+    await _pulsar(tester, find.text('Reservar'));
+    await _pulsar(tester, continuar);
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('Sí'));
 
     final reservaFinal = tester.widget<ReservaConfirmadaScreen>(
       find.byType(ReservaConfirmadaScreen),
     );
-    expect(reservaFinal.origen, origen);
-    expect(reservaFinal.destino, destino);
-    expect(reservaFinal.pasajeros, 3);
-    expect(reservaFinal.categoria, categoria);
-    expect(reservaFinal.opcionesViaje, opciones);
-    expect(reservaFinal.fecha, getDate(fechaElegida.millisecondsSinceEpoch));
-    expect(reservaFinal.hora, '13:00');
+    expect(reservaFinal.reservaId, 1);
+    for (final valor in [origen, destino, categoria, opciones.join(', '),
+      '${getDate(fechaElegida.millisecondsSinceEpoch)} · 13:00', '3 pasajeros']) {
+      expect(find.text(valor), findsOneWidget);
+    }
 
     await _pulsar(tester, find.text('Finalizar'));
     expect(find.byType(FormularioReserva), findsOneWidget);
@@ -227,9 +248,7 @@ void main() {
     await _pulsar(tester, find.text('Reservar'));
     await _pulsar(tester, continuar);
     expect(
-      tester
-          .widget<ConfirmacionReserva>(find.byType(ConfirmacionReserva))
-          .opcionesViaje,
+      _modelo(tester).opcionesViaje,
       opciones,
     );
     expect(tester.takeException(), isNull);
@@ -245,19 +264,12 @@ void main() {
     await _pulsar(tester, find.text('09:30'));
     await _pulsar(tester, find.text('Continuar'));
     expect(
-      tester
-          .widget<ConfirmacionReserva>(find.byType(ConfirmacionReserva))
-          .opcionesViaje,
+      _modelo(tester).opcionesViaje,
       isEmpty,
     );
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('Sí'));
-    expect(
-      tester
-          .widget<ReservaConfirmadaScreen>(find.byType(ReservaConfirmadaScreen))
-          .opcionesViaje,
-      isEmpty,
-    );
+    expect(find.byType(ReservaConfirmadaScreen), findsOneWidget);
     expect(find.text('Sin opciones adicionales'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -45,6 +45,8 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
 
       if (confirmado == true) {
         await _guardarReserva();
+      } else if (confirmado == false) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } finally {
       if (mounted) {

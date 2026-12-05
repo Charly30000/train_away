@@ -1,19 +1,19 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:train_away/constants/styles.dart';
+import 'package:train_away/models/mis_reservas_model.dart';
+import 'package:train_away/models/reserva.dart';
+import 'package:train_away/utils/dates.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
-class ReservaConfirmadaScreen extends StatelessWidget {
+class ReservaConfirmadaScreen extends StatefulWidget {
   const ReservaConfirmadaScreen({
     super.key,
-    required this.origen,
-    required this.destino,
-    required this.pasajeros,
-    required this.fecha,
-    required this.hora,
-    required this.categoria,
-    required this.opcionesViaje,
+    required this.reservaId,
     this.onFinish,
+    this.onVerMisReservas,
   });
 
   static const routeName = '/reserva-confirmada';
@@ -22,20 +22,34 @@ class ReservaConfirmadaScreen extends StatelessWidget {
   static const _textoSecundario = Color(0xFF60747F);
   static const _fondoTarjeta = Color(0xFFF2F8F7);
 
-  final String origen;
-  final String destino;
-  final int pasajeros;
-  final String fecha;
-  final String hora;
-  final String categoria;
-  final List<String> opcionesViaje;
+  final int reservaId;
   final VoidCallback? onFinish;
+  final VoidCallback? onVerMisReservas;
 
-  void _finalizar(BuildContext context) {
-    if (onFinish != null) {
-      onFinish!();
+  @override
+  State<ReservaConfirmadaScreen> createState() =>
+      _ReservaConfirmadaScreenState();
+}
+
+class _ReservaConfirmadaScreenState
+    extends State<ReservaConfirmadaScreen> {
+  late final Future<Reserva?> _reservaFuture;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _reservaFuture = context
+        .read<MisReservasModel>()
+        .obtenerReserva(widget.reservaId);
+  }
+
+  void _finalizar() {
+    if (widget.onFinish != null) {
+      widget.onFinish!();
       return;
     }
+
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -49,67 +63,121 @@ class ReservaConfirmadaScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 112,
-                      height: 112,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE6F4F1),
-                        shape: BoxShape.circle,
+              child: FutureBuilder<Reserva?>(
+                future: _reservaFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text(
+                        'No se ha podido cargar la reserva.',
                       ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        size: 72,
-                        color: _verde,
+                    );
+                  }
+
+                  final reserva = snapshot.data;
+
+                  if (reserva == null) {
+                    return const Center(
+                      child: Text(
+                        'No se ha encontrado la reserva.',
                       ),
+                    );
+                  }
+
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      20,
+                      24,
+                      20,
+                      20,
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      '¡Reserva confirmada!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colorAzul,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 112,
+                          height: 112,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE6F4F1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check_rounded,
+                            size: 72,
+                            color: ReservaConfirmadaScreen._verde,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Text(
+                          '¡Reserva confirmada!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colorAzul,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Tu reserva se ha realizado correctamente.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: ReservaConfirmadaScreen._textoSecundario,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        _ResumenReserva(
+                          origen: reserva.origen,
+                          destino: reserva.destino,
+                          pasajeros: reserva.numeroPasajeros,
+                          fecha: getDate(reserva.fechaHoraViajeMs),
+                          hora: getHours(reserva.fechaHoraViajeMs),
+                          categoria: reserva.categoria,
+                          opcionesViaje: reserva.opcionesViaje,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Tu reserva se ha realizado correctamente.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: _textoSecundario, fontSize: 15),
-                    ),
-                    const SizedBox(height: 28),
-                    _ResumenReserva(
-                      origen: origen,
-                      destino: destino,
-                      pasajeros: pasajeros,
-                      fecha: fecha,
-                      hora: hora,
-                      categoria: categoria,
-                      opcionesViaje: opcionesViaje,
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
+              ),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: colorBordeBotonera)),
-              ),
-              child: Center(
-                child: SizedBox(
-                  width: 192,
-                  child: BotonInferior(
-                    texto: 'Finalizar',
-                    onPressed: () => _finalizar(context),
-                  ),
+                border: Border(
+                  top: BorderSide(color: colorBordeBotonera),
                 ),
+              ),
+              child: Column(
+                children: [
+                  if (widget.onVerMisReservas != null) ...[
+                    TextButton(
+                      onPressed: widget.onVerMisReservas,
+                      child: const Text('Ver mis reservas'),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Center(
+                    child: SizedBox(
+                      width: 192,
+                      child: BotonInferior(
+                        texto: 'Finalizar',
+                        onPressed: _finalizar,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -148,7 +216,9 @@ class _ResumenReserva extends StatelessWidget {
       decoration: BoxDecoration(
         color: ReservaConfirmadaScreen._fondoTarjeta,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD7E8E4)),
+        border: Border.all(
+          color: const Color(0xFFD7E8E4),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -197,17 +267,31 @@ class _ResumenReserva extends StatelessWidget {
                 ),
               ],
             ),
-            const Divider(height: 30, color: Color(0xFFD2E1DF)),
-            _FilaResumen(etiqueta: 'Fecha y hora', valor: '$fecha · $hora'),
+            const Divider(
+              height: 30,
+              color: Color(0xFFD2E1DF),
+            ),
+            _FilaResumen(
+              etiqueta: 'Fecha y hora',
+              valor: '$fecha · $hora',
+            ),
             const SizedBox(height: 16),
             _FilaResumen(
               etiqueta: 'Pasajeros',
-              valor: pasajeros == 1 ? '1 pasajero' : '$pasajeros pasajeros',
+              valor: pasajeros == 1
+                  ? '1 pasajero'
+                  : '$pasajeros pasajeros',
             ),
             const SizedBox(height: 16),
-            _FilaResumen(etiqueta: 'Categoría', valor: categoria),
+            _FilaResumen(
+              etiqueta: 'Categoría',
+              valor: categoria,
+            ),
             const SizedBox(height: 16),
-            _FilaResumen(etiqueta: 'Opciones de viaje', valor: opciones),
+            _FilaResumen(
+              etiqueta: 'Opciones de viaje',
+              valor: opciones,
+            ),
           ],
         ),
       ),
@@ -216,7 +300,10 @@ class _ResumenReserva extends StatelessWidget {
 }
 
 class _FilaResumen extends StatelessWidget {
-  const _FilaResumen({required this.etiqueta, required this.valor});
+  const _FilaResumen({
+    required this.etiqueta,
+    required this.valor,
+  });
 
   final String etiqueta;
   final String valor;

@@ -27,18 +27,12 @@ class MainApp extends StatelessWidget {
 
   void _mostrarConfirmacion(BuildContext context) {
     final reserva = context.read<ReservaModel>();
-    final fechaHoraViajeMs = reserva.fechaHoraViajeMs;
-    if (fechaHoraViajeMs == null) return;
+
+    if (reserva.fechaHoraViajeMs == null) return;
+
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => ConfirmacionReserva(
-          origen: reserva.origen,
-          destino: reserva.destino,
-          numeroPasajeros: reserva.numeroPasajeros,
-          categoria: reserva.categoria,
-          opcionesViaje: reserva.opcionesViaje,
-          fechaHoraViajeMs: fechaHoraViajeMs,
-        ),
+        builder: (_) => const ConfirmacionReserva(),
       ),
     );
   }

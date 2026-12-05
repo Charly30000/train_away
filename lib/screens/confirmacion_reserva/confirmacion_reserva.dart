@@ -1,5 +1,10 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:train_away/constants/constants.dart';
+import 'package:train_away/models/reserva.dart';
+import 'package:train_away/models/reserva_model.dart';
+import 'package:train_away/models/mis_reservas_model.dart';
 import 'package:train_away/screens/confirmacion_reserva/widgets/dato_reserva.dart';
 import 'package:train_away/screens/confirmation-dialog/confirmation-dialog.dart';
 import 'package:train_away/screens/reserva_confirmada/reserva_confirmada_screen.dart';
@@ -7,50 +12,98 @@ import 'package:train_away/utils/dates.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
-class ConfirmacionReserva extends StatelessWidget {
-  const ConfirmacionReserva({
-    super.key,
-    required this.origen,
-    required this.destino,
-    required this.numeroPasajeros,
-    required this.categoria,
-    required this.opcionesViaje,
-    required this.fechaHoraViajeMs,
-  });
+class ConfirmacionReserva extends StatefulWidget {
+  const ConfirmacionReserva({super.key});
 
-  final String origen;
-  final String destino;
-  final int numeroPasajeros;
-  final String categoria;
-  final List<String> opcionesViaje;
-  final int fechaHoraViajeMs;
+  @override
+  State<ConfirmacionReserva> createState() =>
+      _ConfirmacionReservaState();
+}
 
-  Future<void> _mostrarDialogoConfirmacion(BuildContext context) async {
-    final confirmado = await showDialog<bool>(
-      context: context,
-      builder: (context) => const ConfirmationDialog(
-        title: 'Vas a confirmar tu reserva',
-        message:
-            'Una vez confirmada no podrá ser anulada. ¿Confirmas la reserva?',
-      ),
-    );
+class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
+  bool _procesando = false;
+  bool _reservaGuardada = false;
 
-    if (confirmado == true && context.mounted) {
-      _mostrarDetalleReserva(context);
+  Future<void> _mostrarDialogoConfirmacion() async {
+    if (_procesando || _reservaGuardada) return;
+
+    setState(() {
+      _procesando = true;
+    });
+
+    try {
+      final confirmado = await showDialog<bool>(
+        context: context,
+        builder: (context) => const ConfirmationDialog(
+          title: 'Vas a confirmar tu reserva',
+          message:
+              'Una vez confirmada no podrá ser anulada. ¿Confirmas la reserva?',
+        ),
+      );
+
+      if (!context.mounted) return;
+
+      if (confirmado == true) {
+        await _guardarReserva();
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _procesando = false;
+        });
+      }
     }
   }
 
-  void _mostrarDetalleReserva(BuildContext context) {
+  Future<void> _guardarReserva() async {
+    final datos = context.read<ReservaModel>();
+    final fechaHora = datos.fechaHoraViajeMs;
+
+    if (fechaHora == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Selecciona una fecha y hora para continuar.'),
+        ),
+      );
+      return;
+    }
+
+    final reserva = Reserva(
+      origen: datos.origen,
+      destino: datos.destino,
+      numeroPasajeros: datos.numeroPasajeros,
+      categoria: datos.categoria,
+      opcionesViaje: datos.opcionesViaje,
+      fechaHoraViajeMs: fechaHora,
+    );
+
+    try {
+      final id = await context
+          .read<MisReservasModel>()
+          .confirmarReserva(reserva);
+
+      if (!context.mounted) return;
+
+      _reservaGuardada = true;
+      _mostrarDetalleReserva(id);
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se ha podido guardar la reserva. Inténtalo de nuevo.',
+          ),
+        ),
+      );
+    }
+  }
+
+  void _mostrarDetalleReserva(int reservaId) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ReservaConfirmadaScreen(
-          origen: origen,
-          destino: destino,
-          pasajeros: numeroPasajeros,
-          categoria: categoria,
-          opcionesViaje: opcionesViaje,
-          hora: getHours(fechaHoraViajeMs),
-          fecha: getDate(fechaHoraViajeMs),
+          reservaId: reservaId,
         ),
       ),
     );
@@ -63,8 +116,23 @@ class ConfirmacionReserva extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fechaHora = DateTime.fromMillisecondsSinceEpoch(fechaHoraViajeMs);
+    final reserva = context.watch<ReservaModel>();
+    final fechaHoraMs = reserva.fechaHoraViajeMs;
+
+    if (fechaHoraMs == null) {
+      return Scaffold(
+        appBar: const Header(),
+        body: const Center(
+          child: Text('No se ha seleccionado una fecha y hora.'),
+        ),
+      );
+    }
+
+    final fechaHora =
+        DateTime.fromMillisecondsSinceEpoch(fechaHoraMs);
+
     final fechaViaje = _formatearFecha(fechaHora);
+
     final horaViaje =
         '${fechaHora.hour.toString().padLeft(2, '0')}:'
         '${fechaHora.minute.toString().padLeft(2, '0')}';
@@ -83,16 +151,27 @@ class ConfirmacionReserva extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16,
                   children: [
-                    DatoReserva(titulo: 'Origen', elementos: [origen]),
-                    DatoReserva(titulo: 'Destino', elementos: [destino]),
+                    DatoReserva(
+                      titulo: 'Origen',
+                      elementos: [reserva.origen],
+                    ),
+                    DatoReserva(
+                      titulo: 'Destino',
+                      elementos: [reserva.destino],
+                    ),
                     DatoReserva(
                       titulo: 'Número de pasajeros',
-                      elementos: [numeroPasajeros.toString()],
+                      elementos: [
+                        reserva.numeroPasajeros.toString(),
+                      ],
                     ),
-                    DatoReserva(titulo: 'Categoría', elementos: [categoria]),
+                    DatoReserva(
+                      titulo: 'Categoría',
+                      elementos: [reserva.categoria],
+                    ),
                     DatoReserva(
                       titulo: 'Opciones de viaje',
-                      elementos: opcionesViaje,
+                      elementos: reserva.opcionesViaje,
                     ),
                     DatoReserva(
                       titulo: 'Fecha del viaje',
@@ -103,10 +182,13 @@ class ConfirmacionReserva extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 24,
+              ),
               child: BotonInferior(
-                texto: 'Confirmar',
-                onPressed: () => _mostrarDialogoConfirmacion(context),
+                texto: _procesando ? 'Procesando...' : 'Confirmar',
+                onPressed: _mostrarDialogoConfirmacion,
               ),
             ),
           ],

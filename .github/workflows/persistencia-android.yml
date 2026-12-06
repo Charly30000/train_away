@@ -1,0 +1,32 @@
+name: Persistencia en Android
+on:
+  push:
+    branches: [integracion/actividad3]
+permissions:
+  contents: read
+jobs:
+  reinicio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build apk --debug --target-platform android-x64 --no-pub
+      - name: Habilitar el emulador del runner
+        run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_5
+          script: python3 tools/probar_reinicio_android.py

@@ -12,7 +12,7 @@ La respuesta del diálogo decide el siguiente paso. «No» devuelve al formulari
 
 El listado y el detalle se describen en [la guía de Mis reservas](actividad3-mis-reservas.md). El listado observa el modelo compartido para reflejar nuevas confirmaciones. El detalle consulta por ID para abrir el viaje correcto incluso al acceder directamente a su ruta.
 
-Queda integrar la navegación de Tadeo y documentar el mapa definitivo. El recorrido previsto es formulario → fecha → confirmación → éxito. La sección de historial tiene una ruta de listado y otra hija de detalle. La barra inferior debe mantenerse en ambas secciones. El botón «Ver mis reservas» debe abrir el listado desde la pantalla de éxito.
+El router de Tadeo agrupa las pantallas en una ShellRoute con barra inferior. Desde /reservar se apilan /reservar/fecha y /reservar/confirmacion con push para poder retroceder. La confirmación guardada abre /reserva-confirmada con el ID en la consulta. El botón «Ver mis reservas» cambia de sección con go a /mis-reservas. Cada tarjeta abre /mis-reservas/:id con push y el botón atrás devuelve al listado.
 
 ## Validación antes de entregar
 

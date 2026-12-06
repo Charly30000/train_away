@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:train_away/models/reserva.dart';
-import 'package:train_away/models/reserva_model.dart';
-import 'package:train_away/services/database_service.dart';
 import 'package:train_away/main.dart';
 import 'package:train_away/mock/catalogo_reserva_mock.dart';
+import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/screens/confirmacion_reserva/confirmacion_reserva.dart';
 import 'package:train_away/screens/fecha_reserva/fecha_reserva_screen.dart';
 import 'package:train_away/screens/formulario_reserva/formulario_reserva.dart';
@@ -16,39 +14,9 @@ import 'package:train_away/screens/reserva_confirmada/reserva_confirmada_screen.
 import 'package:train_away/services/preferences_service.dart';
 import 'package:train_away/utils/dates.dart';
 
-class _PreferenciasDePrueba implements PreferencesService {
-  const _PreferenciasDePrueba(this.trayecto);
+import 'support/servicios_de_prueba.dart';
 
-  final Future<UltimoTrayecto?> trayecto;
-
-  @override
-  Future<UltimoTrayecto?> obtenerUltimoTrayecto() => trayecto;
-
-  @override
-  Future<void> guardarUltimoTrayecto(String origen, String destino) async {}
-}
-
-class _BaseDePrueba implements DatabaseService {
-  final reservas = <int, Reserva>{};
-
-  @override
-  Future<int> insertarReserva(Reserva reserva) async {
-    final id = reservas.length + 1;
-    reservas[id] = Reserva.fromMap({...reserva.toMap(), 'id': id});
-    return id;
-  }
-
-  @override
-  Future<List<Reserva>> obtenerReservas() async => reservas.values.toList();
-
-  @override
-  Future<Reserva?> obtenerReserva(int id) async => reservas[id];
-}
-
-ReservaModel _modelo(WidgetTester tester) =>
-    tester.element(find.byType(ConfirmacionReserva)).read<ReservaModel>();
-
-Future<void> _abrirAplicacion(
+Future<BaseDeDatosDePrueba> _abrirAplicacion(
   WidgetTester tester, {
   Future<UltimoTrayecto?>? trayecto,
 }) async {
@@ -64,13 +32,15 @@ Future<void> _abrirAplicacion(
       ..addFont(rootBundle.load('lib/assets/tipografia/Corinthia-Bold.ttf'));
     await Future.wait([dmSans.load(), corinthia.load()]);
   });
+  final baseDeDatos = BaseDeDatosDePrueba();
   await tester.pumpWidget(
     MainApp(
-      baseDeDatos: _BaseDePrueba(),
-      preferencias: _PreferenciasDePrueba(trayecto ?? Future.value(null)),
+      preferencias: PreferenciasDePrueba(trayecto),
+      baseDeDatos: baseDeDatos,
     ),
   );
   await tester.pumpAndSettle();
+  return baseDeDatos;
 }
 
 Future<void> _pulsar(WidgetTester tester, Finder objetivo) async {
@@ -106,7 +76,7 @@ void main() {
 
     expect(find.text(origen), findsOneWidget);
     expect(find.text(destino), findsOneWidget);
-    await _pulsar(tester, find.text('Reservar'));
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
     expect(find.text('$origen → $destino'), findsOneWidget);
   });
 
@@ -140,7 +110,7 @@ void main() {
       CatalogoReservaMock.opcionCocheCama,
     ];
     final referencia = DateTime.now();
-    await _abrirAplicacion(tester);
+    final baseDeDatos = await _abrirAplicacion(tester);
     expect(find.byType(FormularioReserva), findsOneWidget);
 
     await _elegir(tester, 'Estación Norte de Madrid', origen);
@@ -150,7 +120,7 @@ void main() {
     for (final opcion in opciones) {
       await _pulsar(tester, find.text(opcion));
     }
-    await _pulsar(tester, find.text('Reservar'));
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
 
     expect(find.text('$origen → $destino'), findsOneWidget);
     final continuar = find.widgetWithText(ElevatedButton, 'Continuar');
@@ -160,7 +130,9 @@ void main() {
     await _pulsar(tester, find.text('18:45'));
     await _pulsar(tester, continuar);
 
-    final primeraConfirmacion = _modelo(tester);
+    final primeraConfirmacion = tester
+        .element(find.byType(ConfirmacionReserva))
+        .read<ReservaModel>();
     final primeraFecha = DateTime(
       referencia.year,
       referencia.month,
@@ -188,7 +160,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(FormularioReserva), findsOneWidget);
-    await _pulsar(tester, find.text('Reservar'));
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
     expect(find.text('$origen → $destino'), findsOneWidget);
     expect(find.text('18:45'), findsOneWidget);
     expect(tester.widget<ElevatedButton>(continuar).onPressed, isNotNull);
@@ -202,7 +174,9 @@ void main() {
     await _pulsar(tester, continuar);
 
     final fechaElegida = DateTime(referencia.year, referencia.month, 20, 13);
-    final segundaConfirmacion = _modelo(tester);
+    final segundaConfirmacion = tester
+        .element(find.byType(ConfirmacionReserva))
+        .read<ReservaModel>();
     expect(segundaConfirmacion.origen, origen);
     expect(segundaConfirmacion.destino, destino);
     expect(segundaConfirmacion.numeroPasajeros, 3);
@@ -216,19 +190,26 @@ void main() {
     await _pulsar(tester, find.text('No'));
     expect(find.byType(FormularioReserva), findsOneWidget);
     expect(find.byType(ReservaConfirmadaScreen), findsNothing);
-    await _pulsar(tester, find.text('Reservar'));
+    expect(baseDeDatos.reservasGuardadas, isEmpty);
+    // Cancelar vuelve al formulario y conserva la selección en Provider.
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
+    expect(find.text('13:00'), findsOneWidget);
     await _pulsar(tester, continuar);
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('Sí'));
 
-    final reservaFinal = tester.widget<ReservaConfirmadaScreen>(
-      find.byType(ReservaConfirmadaScreen),
+    expect(find.byType(ReservaConfirmadaScreen), findsOneWidget);
+    final reservaFinal = baseDeDatos.reservasGuardadas.single;
+    expect(reservaFinal.origen, origen);
+    expect(reservaFinal.destino, destino);
+    expect(reservaFinal.numeroPasajeros, 3);
+    expect(reservaFinal.categoria, categoria);
+    expect(reservaFinal.opcionesViaje, opciones);
+    expect(reservaFinal.fechaHoraViajeMs, fechaElegida.millisecondsSinceEpoch);
+    expect(
+      find.text('${getDate(fechaElegida.millisecondsSinceEpoch)} · 13:00'),
+      findsOneWidget,
     );
-    expect(reservaFinal.reservaId, 1);
-    for (final valor in [origen, destino, categoria, opciones.join(', '),
-      '${getDate(fechaElegida.millisecondsSinceEpoch)} · 13:00', '3 pasajeros']) {
-      expect(find.text(valor), findsOneWidget);
-    }
 
     await _pulsar(tester, find.text('Finalizar'));
     expect(find.byType(FormularioReserva), findsOneWidget);
@@ -245,10 +226,13 @@ void main() {
       3,
     );
     // Una nueva reserva conserva también las tres casillas marcadas.
-    await _pulsar(tester, find.text('Reservar'));
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
     await _pulsar(tester, continuar);
     expect(
-      _modelo(tester).opcionesViaje,
+      tester
+          .element(find.byType(ConfirmacionReserva))
+          .read<ReservaModel>()
+          .opcionesViaje,
       opciones,
     );
     expect(tester.takeException(), isNull);
@@ -257,19 +241,22 @@ void main() {
   testWidgets('Una reserva sin opciones mantiene la lista vacía', (
     tester,
   ) async {
-    await _abrirAplicacion(tester);
-    await _pulsar(tester, find.text('Reservar'));
+    final baseDeDatos = await _abrirAplicacion(tester);
+    await _pulsar(tester, find.widgetWithText(ElevatedButton, 'Reservar'));
     await _pulsar(tester, find.text('19'));
     await _pulsar(tester, find.text('Selecciona una hora'));
     await _pulsar(tester, find.text('09:30'));
     await _pulsar(tester, find.text('Continuar'));
     expect(
-      _modelo(tester).opcionesViaje,
+      tester
+          .element(find.byType(ConfirmacionReserva))
+          .read<ReservaModel>()
+          .opcionesViaje,
       isEmpty,
     );
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('Sí'));
-    expect(find.byType(ReservaConfirmadaScreen), findsOneWidget);
+    expect(baseDeDatos.reservasGuardadas.single.opcionesViaje, isEmpty);
     expect(find.text('Sin opciones adicionales'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

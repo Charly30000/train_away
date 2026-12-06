@@ -39,7 +39,7 @@ def main():
     adb("shell", "wm", "density", "320")
     abrir()
     localizar("Reservar", True)
-    localizar("19", True)
+    localizar(".*, 19 de .*", True)
     localizar("Selecciona una hora", True)
     localizar("13:00", True)
     localizar("Continuar", True)

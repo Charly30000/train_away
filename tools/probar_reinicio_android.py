@@ -13,20 +13,33 @@ def adb(*args):
 
 def localizar(patron, pulsar=False):
     etiquetas = []
+    recuperaciones = 0
     for _ in range(12):
         adb("shell", "uiautomator", "dump", "/sdcard/window.xml")
         raiz = ET.fromstring(adb("exec-out", "cat", "/sdcard/window.xml"))
+        if raiz.find(".//node[@text=\"Quickstep isn't responding\"]") is not None:
+            cerrar = raiz.find(".//node[@text='Close app']")
+            if cerrar is None or recuperaciones >= 2:
+                raise AssertionError("El lanzador Quickstep sigue bloqueado")
+            pulsar_nodo(cerrar)
+            recuperaciones += 1
+            abrir()
+            continue
         etiquetas = []
         for nodo in raiz.iter("node"):
             valores = [nodo.get("content-desc", ""), nodo.get("text", "")]
             etiquetas.extend(v for v in valores if v)
             if any(re.fullmatch(patron, v, re.S | re.I) for v in valores):
                 if pulsar:
-                    x, y, xx, yy = map(int, re.findall(r"\d+", nodo.get("bounds")))
-                    adb("shell", "input", "tap", str((x+xx)//2), str((y+yy)//2))
+                    pulsar_nodo(nodo)
                 return
         time.sleep(0.5)
     raise AssertionError(f"No se encontró {patron!r}. Pantalla: {etiquetas!r}")
+
+
+def pulsar_nodo(nodo):
+    x, y, xx, yy = map(int, re.findall(r"\d+", nodo.get("bounds")))
+    adb("shell", "input", "tap", str((x+xx)//2), str((y+yy)//2))
 
 
 def abrir():

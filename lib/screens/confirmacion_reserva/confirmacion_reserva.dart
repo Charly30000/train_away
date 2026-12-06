@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/constants/constants.dart';
 import 'package:train_away/models/reserva.dart';
@@ -7,8 +8,7 @@ import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/models/mis_reservas_model.dart';
 import 'package:train_away/screens/confirmacion_reserva/widgets/dato_reserva.dart';
 import 'package:train_away/screens/confirmation-dialog/confirmation-dialog.dart';
-import 'package:train_away/screens/reserva_confirmada/reserva_confirmada_screen.dart';
-import 'package:train_away/utils/dates.dart';
+import 'package:train_away/router/rutas.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
 
@@ -41,10 +41,12 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
         ),
       );
 
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       if (confirmado == true) {
         await _guardarReserva();
+      } else if (confirmado == false) {
+        context.go(Rutas.reservar);
       }
     } finally {
       if (mounted) {
@@ -82,12 +84,12 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
           .read<MisReservasModel>()
           .confirmarReserva(reserva);
 
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       _reservaGuardada = true;
       _mostrarDetalleReserva(id);
     } catch (e) {
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -100,13 +102,7 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
   }
 
   void _mostrarDetalleReserva(int reservaId) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => ReservaConfirmadaScreen(
-          reservaId: reservaId,
-        ),
-      ),
-    );
+    context.go(Rutas.reservaGuardada(reservaId));
   }
 
   String _formatearFecha(DateTime fecha) {

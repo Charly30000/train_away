@@ -9,6 +9,7 @@ import 'package:train_away/models/reserva.dart';
 import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/router/rutas.dart';
 import 'package:train_away/screens/confirmacion_reserva/confirmacion_reserva.dart';
+import 'package:train_away/screens/detalle_reserva/detalle_reserva_screen.dart';
 import 'package:train_away/screens/fecha_reserva/fecha_reserva_screen.dart';
 import 'package:train_away/screens/formulario_reserva/formulario_reserva.dart';
 import 'package:train_away/screens/reserva_confirmada/reserva_confirmada_screen.dart';
@@ -87,7 +88,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
     await _pulsar(tester, find.text('Estación Norte de Madrid → Estación Sur de Barcelona'));
-    expect(_uri(tester).path, '/mis-reservas/7');
+    final detalle = tester.element(find.byType(DetalleReservaScreen));
+    expect(GoRouterState.of(detalle).uri.path, '/mis-reservas/7');
     expect(base.idsConsultados, contains(7));
     expect(find.text('Reserva n.º 7'), findsOneWidget);
     await tester.binding.handlePopRoute();

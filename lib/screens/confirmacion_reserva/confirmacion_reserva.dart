@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -7,7 +6,7 @@ import 'package:train_away/models/reserva.dart';
 import 'package:train_away/models/reserva_model.dart';
 import 'package:train_away/models/mis_reservas_model.dart';
 import 'package:train_away/screens/confirmacion_reserva/widgets/dato_reserva.dart';
-import 'package:train_away/screens/confirmation-dialog/confirmation-dialog.dart';
+import 'package:train_away/screens/confirmation_dialog/confirmation_dialog.dart';
 import 'package:train_away/router/rutas.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 import 'package:train_away/widgets/header.dart';
@@ -16,8 +15,7 @@ class ConfirmacionReserva extends StatefulWidget {
   const ConfirmacionReserva({super.key});
 
   @override
-  State<ConfirmacionReserva> createState() =>
-      _ConfirmacionReservaState();
+  State<ConfirmacionReserva> createState() => _ConfirmacionReservaState();
 }
 
 class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
@@ -80,9 +78,9 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
     );
 
     try {
-      final id = await context
-          .read<MisReservasModel>()
-          .confirmarReserva(reserva);
+      final id = await context.read<MisReservasModel>().confirmarReserva(
+        reserva,
+      );
 
       if (!mounted) return;
 
@@ -124,8 +122,7 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
       );
     }
 
-    final fechaHora =
-        DateTime.fromMillisecondsSinceEpoch(fechaHoraMs);
+    final fechaHora = DateTime.fromMillisecondsSinceEpoch(fechaHoraMs);
 
     final fechaViaje = _formatearFecha(fechaHora);
 
@@ -147,19 +144,14 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 16,
                   children: [
-                    DatoReserva(
-                      titulo: 'Origen',
-                      elementos: [reserva.origen],
-                    ),
+                    DatoReserva(titulo: 'Origen', elementos: [reserva.origen]),
                     DatoReserva(
                       titulo: 'Destino',
                       elementos: [reserva.destino],
                     ),
                     DatoReserva(
                       titulo: 'Número de pasajeros',
-                      elementos: [
-                        reserva.numeroPasajeros.toString(),
-                      ],
+                      elementos: [reserva.numeroPasajeros.toString()],
                     ),
                     DatoReserva(
                       titulo: 'Categoría',
@@ -178,10 +170,7 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 24,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: BotonInferior(
                 texto: _procesando ? 'Procesando...' : 'Confirmar',
                 onPressed: _mostrarDialogoConfirmacion,

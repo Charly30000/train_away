@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/constants/styles.dart';
 import 'package:train_away/models/mis_reservas_model.dart';
 import 'package:train_away/utils/dates.dart';
@@ -54,7 +54,10 @@ class _MisReservasScreenState extends State<MisReservasScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(20),
-              child: Text('Mis reservas', style: estiloEtiqueta.copyWith(fontSize: 24)),
+              child: Text(
+                'Mis reservas',
+                style: estiloEtiqueta.copyWith(fontSize: 24),
+              ),
             ),
             Expanded(
               child: ListenableBuilder(
@@ -65,17 +68,24 @@ class _MisReservasScreenState extends State<MisReservasScreen> {
                   }
                   final error = modelo.error;
                   if (error != null) {
-                    return Center(child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(error),
-                        TextButton(onPressed: modelo.cargarReservas, child: const Text('Reintentar')),
-                      ],
-                    ));
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(error),
+                          TextButton(
+                            onPressed: modelo.cargarReservas,
+                            child: const Text('Reintentar'),
+                          ),
+                        ],
+                      ),
+                    );
                   }
                   final reservas = modelo.reservas;
                   if (reservas.isEmpty) {
-                    return const Center(child: Text('Todavía no tienes reservas.'));
+                    return const Center(
+                      child: Text('Todavía no tienes reservas.'),
+                    );
                   }
                   return ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -85,11 +95,21 @@ class _MisReservasScreenState extends State<MisReservasScreen> {
                       final reserva = reservas[index];
                       final id = reserva.id;
                       return ListTile(
-                        leading: const Icon(Icons.train_outlined, color: colorAzul),
-                        title: Text('${reserva.origen} → ${reserva.destino}', style: estiloEtiqueta),
-                        subtitle: Text('${getDate(reserva.fechaHoraViajeMs)} · ${getHours(reserva.fechaHoraViajeMs)}'),
+                        leading: const Icon(
+                          Icons.train_outlined,
+                          color: colorAzul,
+                        ),
+                        title: Text(
+                          '${reserva.origen} → ${reserva.destino}',
+                          style: estiloEtiqueta,
+                        ),
+                        subtitle: Text(
+                          '${getDate(reserva.fechaHoraViaje)} · ${getHours(reserva.fechaHoraViaje)}',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: id == null ? null : () => widget.abrirDetalle(id),
+                        onTap: id == null
+                            ? null
+                            : () => widget.abrirDetalle(id),
                       );
                     },
                   );

@@ -1,6 +1,6 @@
 import 'dart:ui' show PointMode;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/constants/constants.dart';
 import 'package:train_away/constants/styles.dart';
@@ -218,9 +218,7 @@ class _FechaReservaScreenState extends State<FechaReservaScreen> {
         ),
       ),
       bottomNavigationBar: PieFechaReserva(
-        onContinuar: reserva.fechaHoraViajeMs == null
-            ? null
-            : widget.onContinuar,
+        onContinuar: reserva.fechaHoraViaje == null ? null : widget.onContinuar,
       ),
     );
   }

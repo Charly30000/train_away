@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -75,7 +75,7 @@ Reserva _reservaConId(int id) => Reserva(
   numeroPasajeros: 2,
   categoria: '1ª Clase',
   opcionesViaje: const [],
-  fechaHoraViajeMs: DateTime(2026, 12, 20, 13).millisecondsSinceEpoch,
+  fechaHoraViaje: DateTime(2026, 12, 20, 13),
 );
 
 void main() {
@@ -177,7 +177,7 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(ConfirmacionReserva), findsOneWidget);
     expect(baseDeDatos.inserciones, 0);
-    expect(datos.fechaHoraViajeMs, isNotNull);
+    expect(datos.fechaHoraViaje, isNotNull);
 
     await _pulsar(tester, find.text('Confirmar'));
     expect(find.byType(Dialog), findsOneWidget);

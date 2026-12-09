@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 class Reserva {
-  const Reserva({
+  Reserva({
     this.id,
     required this.origen,
     required this.destino,
     required this.numeroPasajeros,
     required this.categoria,
     required this.opcionesViaje,
-    required this.fechaHoraViajeMs,
-  });
+    required DateTime fechaHoraViaje,
+  }) : fechaHoraViaje = fechaHoraViaje.toLocal();
 
   final int? id;
   final String origen;
@@ -17,7 +17,7 @@ class Reserva {
   final int numeroPasajeros;
   final String categoria;
   final List<String> opcionesViaje;
-  final int fechaHoraViajeMs;
+  final DateTime fechaHoraViaje;
 
   Map<String, Object?> toMap() {
     return {
@@ -27,7 +27,8 @@ class Reserva {
       'numero_pasajeros': numeroPasajeros,
       'categoria': categoria,
       'opciones_viaje': jsonEncode(opcionesViaje),
-      'fecha_hora_viaje': fechaHoraViajeMs,
+      // ISO local sin convertir a UTC: se conserva la hora de salida del tren.
+      'fecha_hora_viaje': fechaHoraViaje.toIso8601String(),
     };
   }
 
@@ -41,7 +42,7 @@ class Reserva {
       opcionesViaje: List<String>.from(
         jsonDecode(fila['opciones_viaje'] as String) as List,
       ),
-      fechaHoraViajeMs: fila['fecha_hora_viaje'] as int,
+      fechaHoraViaje: DateTime.parse(fila['fecha_hora_viaje'] as String),
     );
   }
 }

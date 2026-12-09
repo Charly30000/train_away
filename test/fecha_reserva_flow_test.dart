@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/models/reserva_model.dart';
@@ -16,7 +16,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final salidas = <int>[];
+    final salidas = <DateTime>[];
     final reserva = ReservaModel();
     addTearDown(reserva.dispose);
     await tester.pumpWidget(
@@ -25,7 +25,7 @@ void main() {
         child: MaterialApp(
           home: FechaReservaScreen(
             fechaReferencia: DateTime(2026, 11, 20),
-            onContinuar: () => salidas.add(reserva.fechaHoraViajeMs!),
+            onContinuar: () => salidas.add(reserva.fechaHoraViaje!),
           ),
         ),
       ),
@@ -128,15 +128,15 @@ void main() {
 
     await pulsar('09:30');
     expect(
-      reserva.fechaHoraViajeMs,
-      DateTime(2026, 11, 5, 9, 30).millisecondsSinceEpoch,
+      reserva.fechaHoraViaje,
+      DateTime(2026, 11, 5, 9, 30),
     );
     expect(find.text('Selecciona una hora'), findsNothing);
     expect(find.text('09:30'), findsOneWidget);
     expect(accionContinuar(), isNotNull);
 
     await pulsar('19');
-    expect(reserva.fechaHoraViajeMs, isNull);
+    expect(reserva.fechaHoraViaje, isNull);
     expect(decoracionDia('5'), decoracionNeutra);
     expect(decoracionDia('19').color, const Color(0xFF2A4252));
     expect(find.text('Jueves, 19 de noviembre de 2026'), findsOneWidget);
@@ -148,7 +148,7 @@ void main() {
     await pulsar('Selecciona una hora');
     await pulsar('18:45');
     await pulsar('Continuar');
-    expect(salidas, [DateTime(2026, 11, 19, 18, 45).millisecondsSinceEpoch]);
+    expect(salidas, [DateTime(2026, 11, 19, 18, 45)]);
   });
 
   testWidgets('En una ventana ancha solo se acota el formulario', (
@@ -159,7 +159,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final salidas = <int>[];
+    final salidas = <DateTime>[];
     final reserva = ReservaModel();
     addTearDown(reserva.dispose);
     await tester.pumpWidget(
@@ -168,7 +168,7 @@ void main() {
         child: MaterialApp(
           home: FechaReservaScreen(
             fechaReferencia: DateTime(2026, 11, 20),
-            onContinuar: () => salidas.add(reserva.fechaHoraViajeMs!),
+            onContinuar: () => salidas.add(reserva.fechaHoraViaje!),
           ),
         ),
       ),
@@ -194,6 +194,6 @@ void main() {
     expect(tester.widget<ElevatedButton>(continuar).onPressed, isNotNull);
     await tester.tap(continuar);
     await tester.pumpAndSettle();
-    expect(salidas, [DateTime(2026, 11, 20, 13).millisecondsSinceEpoch]);
+    expect(salidas, [DateTime(2026, 11, 20, 13)]);
   });
 }

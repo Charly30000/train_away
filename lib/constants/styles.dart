@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const colorAzul = Color(0xFF2A4252);
 const colorBordeBotonera = Color(0xFFE0E0E0);

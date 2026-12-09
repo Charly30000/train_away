@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/constants/styles.dart';
 import 'package:train_away/widgets/boton_inferior.dart';
 

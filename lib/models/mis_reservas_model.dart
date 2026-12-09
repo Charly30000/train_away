@@ -39,7 +39,15 @@ class MisReservasModel extends ChangeNotifier {
 
   Future<int> confirmarReserva(Reserva reserva) async {
     final id = await _baseDeDatos.insertarReserva(reserva);
-    await _preferencias.guardarUltimoTrayecto(reserva.origen, reserva.destino);
+    try {
+      await _preferencias.guardarUltimoTrayecto(
+        reserva.origen,
+        reserva.destino,
+      );
+    } catch (e) {
+      // La reserva ya está guardada: no debe ofrecerse repetir la inserción.
+      debugPrint('No se ha podido recordar el último trayecto: $e');
+    }
     await cargarReservas();
     return id;
   }

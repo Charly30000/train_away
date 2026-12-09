@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/constants/styles.dart';
 import 'package:train_away/models/mis_reservas_model.dart';
 import 'package:train_away/models/reserva.dart';
@@ -6,7 +6,11 @@ import 'package:train_away/utils/dates.dart';
 import 'package:train_away/widgets/header.dart';
 
 class DetalleReservaScreen extends StatefulWidget {
-  const DetalleReservaScreen({super.key, required this.modelo, required this.id});
+  const DetalleReservaScreen({
+    super.key,
+    required this.modelo,
+    required this.id,
+  });
 
   final MisReservasModel modelo;
   final int? id;
@@ -50,26 +54,30 @@ class _DetalleReservaScreenState extends State<DetalleReservaScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (resultado.hasError) {
-              return Center(child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('No se ha podido cargar la reserva.'),
-                  TextButton(
-                    onPressed: () => setState(() => _consulta = _buscar()),
-                    child: const Text('Reintentar'),
-                  ),
-                ],
-              ));
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('No se ha podido cargar la reserva.'),
+                    TextButton(
+                      onPressed: () => setState(() => _consulta = _buscar()),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              );
             }
             final reserva = resultado.data;
             if (reserva == null) {
-              return const Center(child: Text('No se ha encontrado esta reserva.'));
+              return const Center(
+                child: Text('No se ha encontrado esta reserva.'),
+              );
             }
             final campos = {
               'Origen': reserva.origen,
               'Destino': reserva.destino,
-              'Fecha': getDate(reserva.fechaHoraViajeMs),
-              'Hora': getHours(reserva.fechaHoraViajeMs),
+              'Fecha': getDate(reserva.fechaHoraViaje),
+              'Hora': getHours(reserva.fechaHoraViaje),
               'Pasajeros': reserva.numeroPasajeros.toString(),
               'Categoría': reserva.categoria,
               'Opciones de viaje': reserva.opcionesViaje.isEmpty
@@ -79,7 +87,10 @@ class _DetalleReservaScreenState extends State<DetalleReservaScreen> {
             return ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                Text('Detalle de reserva', style: estiloEtiqueta.copyWith(fontSize: 24)),
+                Text(
+                  'Detalle de reserva',
+                  style: estiloEtiqueta.copyWith(fontSize: 24),
+                ),
                 Text('Reserva n.º ${reserva.id}', style: estiloEtiqueta),
                 for (final campo in campos.entries)
                   ListTile(

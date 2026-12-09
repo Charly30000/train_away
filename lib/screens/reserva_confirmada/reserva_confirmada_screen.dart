@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/constants/styles.dart';
 import 'package:train_away/models/mis_reservas_model.dart';
@@ -12,7 +11,7 @@ class ReservaConfirmadaScreen extends StatefulWidget {
   const ReservaConfirmadaScreen({
     super.key,
     required this.reservaId,
-    this.onFinish,
+    required this.onFinish,
     this.onVerMisReservas,
   });
 
@@ -23,7 +22,7 @@ class ReservaConfirmadaScreen extends StatefulWidget {
   static const _fondoTarjeta = Color(0xFFF2F8F7);
 
   final int reservaId;
-  final VoidCallback? onFinish;
+  final VoidCallback onFinish;
   final VoidCallback? onVerMisReservas;
 
   @override
@@ -31,26 +30,16 @@ class ReservaConfirmadaScreen extends StatefulWidget {
       _ReservaConfirmadaScreenState();
 }
 
-class _ReservaConfirmadaScreenState
-    extends State<ReservaConfirmadaScreen> {
+class _ReservaConfirmadaScreenState extends State<ReservaConfirmadaScreen> {
   late final Future<Reserva?> _reservaFuture;
 
   @override
   void initState() {
     super.initState();
 
-    _reservaFuture = context
-        .read<MisReservasModel>()
-        .obtenerReserva(widget.reservaId);
-  }
-
-  void _finalizar() {
-    if (widget.onFinish != null) {
-      widget.onFinish!();
-      return;
-    }
-
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    _reservaFuture = context.read<MisReservasModel>().obtenerReserva(
+      widget.reservaId,
+    );
   }
 
   @override
@@ -66,18 +55,13 @@ class _ReservaConfirmadaScreenState
               child: FutureBuilder<Reserva?>(
                 future: _reservaFuture,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState ==
-                      ConnectionState.waiting) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
                   }
 
                   if (snapshot.hasError) {
                     return const Center(
-                      child: Text(
-                        'No se ha podido cargar la reserva.',
-                      ),
+                      child: Text('No se ha podido cargar la reserva.'),
                     );
                   }
 
@@ -85,19 +69,12 @@ class _ReservaConfirmadaScreenState
 
                   if (reserva == null) {
                     return const Center(
-                      child: Text(
-                        'No se ha encontrado la reserva.',
-                      ),
+                      child: Text('No se ha encontrado la reserva.'),
                     );
                   }
 
                   return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      20,
-                      24,
-                      20,
-                      20,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                     child: Column(
                       children: [
                         Container(
@@ -137,8 +114,8 @@ class _ReservaConfirmadaScreenState
                           origen: reserva.origen,
                           destino: reserva.destino,
                           pasajeros: reserva.numeroPasajeros,
-                          fecha: getDate(reserva.fechaHoraViajeMs),
-                          hora: getHours(reserva.fechaHoraViajeMs),
+                          fecha: getDate(reserva.fechaHoraViaje),
+                          hora: getHours(reserva.fechaHoraViaje),
                           categoria: reserva.categoria,
                           opcionesViaje: reserva.opcionesViaje,
                         ),
@@ -149,15 +126,10 @@ class _ReservaConfirmadaScreenState
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 24,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(
-                  top: BorderSide(color: colorBordeBotonera),
-                ),
+                border: Border(top: BorderSide(color: colorBordeBotonera)),
               ),
               child: Column(
                 children: [
@@ -173,7 +145,7 @@ class _ReservaConfirmadaScreenState
                       width: 192,
                       child: BotonInferior(
                         texto: 'Finalizar',
-                        onPressed: _finalizar,
+                        onPressed: widget.onFinish,
                       ),
                     ),
                   ),
@@ -216,9 +188,7 @@ class _ResumenReserva extends StatelessWidget {
       decoration: BoxDecoration(
         color: ReservaConfirmadaScreen._fondoTarjeta,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFD7E8E4),
-        ),
+        border: Border.all(color: const Color(0xFFD7E8E4)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -267,31 +237,17 @@ class _ResumenReserva extends StatelessWidget {
                 ),
               ],
             ),
-            const Divider(
-              height: 30,
-              color: Color(0xFFD2E1DF),
-            ),
-            _FilaResumen(
-              etiqueta: 'Fecha y hora',
-              valor: '$fecha · $hora',
-            ),
+            const Divider(height: 30, color: Color(0xFFD2E1DF)),
+            _FilaResumen(etiqueta: 'Fecha y hora', valor: '$fecha · $hora'),
             const SizedBox(height: 16),
             _FilaResumen(
               etiqueta: 'Pasajeros',
-              valor: pasajeros == 1
-                  ? '1 pasajero'
-                  : '$pasajeros pasajeros',
+              valor: pasajeros == 1 ? '1 pasajero' : '$pasajeros pasajeros',
             ),
             const SizedBox(height: 16),
-            _FilaResumen(
-              etiqueta: 'Categoría',
-              valor: categoria,
-            ),
+            _FilaResumen(etiqueta: 'Categoría', valor: categoria),
             const SizedBox(height: 16),
-            _FilaResumen(
-              etiqueta: 'Opciones de viaje',
-              valor: opciones,
-            ),
+            _FilaResumen(etiqueta: 'Opciones de viaje', valor: opciones),
           ],
         ),
       ),
@@ -300,10 +256,7 @@ class _ResumenReserva extends StatelessWidget {
 }
 
 class _FilaResumen extends StatelessWidget {
-  const _FilaResumen({
-    required this.etiqueta,
-    required this.valor,
-  });
+  const _FilaResumen({required this.etiqueta, required this.valor});
 
   final String etiqueta;
   final String valor;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/constants/styles.dart';
 import 'package:train_away/mock/catalogo_reserva_mock.dart';
@@ -45,7 +45,11 @@ class FormularioReserva extends StatelessWidget {
                           etiqueta: 'Origen',
                           desplegable: _Desplegable<String>(
                             valor: reserva.origen,
-                            opciones: CatalogoReservaMock.estaciones,
+                            opciones: CatalogoReservaMock.estaciones
+                                .where(
+                                  (estacion) => estacion != reserva.destino,
+                                )
+                                .toList(),
                             texto: (estacion) => estacion,
                             onChanged: (valor) => context
                                 .read<ReservaModel>()
@@ -56,7 +60,9 @@ class FormularioReserva extends StatelessWidget {
                           etiqueta: 'Destino',
                           desplegable: _Desplegable<String>(
                             valor: reserva.destino,
-                            opciones: CatalogoReservaMock.estaciones,
+                            opciones: CatalogoReservaMock.estaciones
+                                .where((estacion) => estacion != reserva.origen)
+                                .toList(),
                             texto: (estacion) => estacion,
                             onChanged: (valor) => context
                                 .read<ReservaModel>()

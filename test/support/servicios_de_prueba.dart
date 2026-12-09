@@ -27,7 +27,7 @@ class BaseDeDatosDePrueba implements DatabaseService {
   @override
   Future<List<Reserva>> obtenerReservas() async =>
       List.of(reservasGuardadas)
-        ..sort((a, b) => a.fechaHoraViajeMs.compareTo(b.fechaHoraViajeMs));
+        ..sort((a, b) => a.fechaHoraViaje.compareTo(b.fechaHoraViaje));
 
   @override
   Future<Reserva?> obtenerReserva(int id) async {

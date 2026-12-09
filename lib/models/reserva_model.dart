@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:train_away/mock/catalogo_reserva_mock.dart';
 import 'package:train_away/services/preferences_service.dart';
 
@@ -9,7 +9,7 @@ class ReservaModel extends ChangeNotifier {
   String _categoria = CatalogoReservaMock.categorias.first;
   final Set<String> _opcionesViaje = {};
   DateTime? _fecha;
-  int? _fechaHoraViajeMs;
+  DateTime? _fechaHoraViaje;
   bool _trayectoEditado = false;
   bool _disposed = false;
 
@@ -21,14 +21,11 @@ class ReservaModel extends ChangeNotifier {
     CatalogoReservaMock.opcionesDisponibles.where(_opcionesViaje.contains),
   );
   DateTime? get fecha => _fecha;
-  int? get fechaHoraViajeMs => _fechaHoraViajeMs;
+  DateTime? get fechaHoraViaje => _fechaHoraViaje;
 
   TimeOfDay? get hora {
-    final milisegundos = _fechaHoraViajeMs;
-    if (milisegundos == null) return null;
-    return TimeOfDay.fromDateTime(
-      DateTime.fromMillisecondsSinceEpoch(milisegundos),
-    );
+    final fechaHora = _fechaHoraViaje;
+    return fechaHora == null ? null : TimeOfDay.fromDateTime(fechaHora);
   }
 
   Future<void> cargarUltimoTrayecto(PreferencesService preferencias) async {
@@ -42,7 +39,8 @@ class ReservaModel extends ChangeNotifier {
 
     if (_disposed || _trayectoEditado || trayecto == null) return;
     if (!CatalogoReservaMock.estaciones.contains(trayecto.origen) ||
-        !CatalogoReservaMock.estaciones.contains(trayecto.destino)) {
+        !CatalogoReservaMock.estaciones.contains(trayecto.destino) ||
+        trayecto.origen == trayecto.destino) {
       return;
     }
     if (_origen == trayecto.origen && _destino == trayecto.destino) return;
@@ -52,14 +50,22 @@ class ReservaModel extends ChangeNotifier {
   }
 
   void cambiarOrigen(String origen) {
-    if (_origen == origen) return;
+    if (_origen == origen ||
+        origen == _destino ||
+        !CatalogoReservaMock.estaciones.contains(origen)) {
+      return;
+    }
     _trayectoEditado = true;
     _origen = origen;
     notifyListeners();
   }
 
   void cambiarDestino(String destino) {
-    if (_destino == destino) return;
+    if (_destino == destino ||
+        destino == _origen ||
+        !CatalogoReservaMock.estaciones.contains(destino)) {
+      return;
+    }
     _trayectoEditado = true;
     _destino = destino;
     notifyListeners();
@@ -87,22 +93,22 @@ class ReservaModel extends ChangeNotifier {
   void seleccionarFecha(DateTime fecha) {
     if (DateUtils.isSameDay(_fecha, fecha)) return;
     _fecha = DateUtils.dateOnly(fecha);
-    _fechaHoraViajeMs = null;
+    _fechaHoraViaje = null;
     notifyListeners();
   }
 
   void seleccionarHora(TimeOfDay hora) {
     final fecha = _fecha;
     if (fecha == null) return;
-    final milisegundos = DateTime(
+    final fechaHora = DateTime(
       fecha.year,
       fecha.month,
       fecha.day,
       hora.hour,
       hora.minute,
-    ).millisecondsSinceEpoch;
-    if (_fechaHoraViajeMs == milisegundos) return;
-    _fechaHoraViajeMs = milisegundos;
+    );
+    if (_fechaHoraViaje == fechaHora) return;
+    _fechaHoraViaje = fechaHora;
     notifyListeners();
   }
 

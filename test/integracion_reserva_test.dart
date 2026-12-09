@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -146,8 +146,8 @@ void main() {
     expect(primeraConfirmacion.categoria, categoria);
     expect(primeraConfirmacion.opcionesViaje, opciones);
     expect(
-      primeraConfirmacion.fechaHoraViajeMs,
-      primeraFecha.millisecondsSinceEpoch,
+      primeraConfirmacion.fechaHoraViaje,
+      primeraFecha,
     );
 
     // El encabezado oculta la flecha. Volver usa la acción del sistema.
@@ -183,8 +183,8 @@ void main() {
     expect(segundaConfirmacion.categoria, categoria);
     expect(segundaConfirmacion.opcionesViaje, opciones);
     expect(
-      segundaConfirmacion.fechaHoraViajeMs,
-      fechaElegida.millisecondsSinceEpoch,
+      segundaConfirmacion.fechaHoraViaje,
+      fechaElegida,
     );
     await _pulsar(tester, find.text('Confirmar'));
     await _pulsar(tester, find.text('No'));
@@ -205,9 +205,9 @@ void main() {
     expect(reservaFinal.numeroPasajeros, 3);
     expect(reservaFinal.categoria, categoria);
     expect(reservaFinal.opcionesViaje, opciones);
-    expect(reservaFinal.fechaHoraViajeMs, fechaElegida.millisecondsSinceEpoch);
+    expect(reservaFinal.fechaHoraViaje, fechaElegida);
     expect(
-      find.text('${getDate(fechaElegida.millisecondsSinceEpoch)} · 13:00'),
+      find.text('${getDate(fechaElegida)} · 13:00'),
       findsOneWidget,
     );
 

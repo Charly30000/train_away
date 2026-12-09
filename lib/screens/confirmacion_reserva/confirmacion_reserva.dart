@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:train_away/constants/constants.dart';
@@ -57,12 +57,21 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
 
   Future<void> _guardarReserva() async {
     final datos = context.read<ReservaModel>();
-    final fechaHora = datos.fechaHoraViajeMs;
+    final fechaHora = datos.fechaHoraViaje;
 
     if (fechaHora == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Selecciona una fecha y hora para continuar.'),
+        ),
+      );
+      return;
+    }
+
+    if (datos.origen == datos.destino) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El origen y el destino deben ser distintos.'),
         ),
       );
       return;
@@ -74,7 +83,7 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
       numeroPasajeros: datos.numeroPasajeros,
       categoria: datos.categoria,
       opcionesViaje: datos.opcionesViaje,
-      fechaHoraViajeMs: fechaHora,
+      fechaHoraViaje: fechaHora,
     );
 
     try {
@@ -111,9 +120,9 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
   @override
   Widget build(BuildContext context) {
     final reserva = context.watch<ReservaModel>();
-    final fechaHoraMs = reserva.fechaHoraViajeMs;
+    final fechaHora = reserva.fechaHoraViaje;
 
-    if (fechaHoraMs == null) {
+    if (fechaHora == null) {
       return Scaffold(
         appBar: const Header(),
         body: const Center(
@@ -121,8 +130,6 @@ class _ConfirmacionReservaState extends State<ConfirmacionReserva> {
         ),
       );
     }
-
-    final fechaHora = DateTime.fromMillisecondsSinceEpoch(fechaHoraMs);
 
     final fechaViaje = _formatearFecha(fechaHora);
 

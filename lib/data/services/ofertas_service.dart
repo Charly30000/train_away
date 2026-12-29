@@ -21,8 +21,9 @@ class OfertasService {
     }
     final datos = jsonDecode(utf8.decode(respuesta.bodyBytes));
     final filas = datos is Map ? datos['ofertas'] : datos;
-    if (filas is! List)
+    if (filas is! List) {
       throw const FormatException('Se esperaba una lista de ofertas.');
+    }
     try {
       return [
         for (final fila in filas) Oferta.fromJson(fila as Map<String, dynamic>),
